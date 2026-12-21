@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { desc } from "drizzle-orm";
-import { FolderPlus, Images, Film, Plus, ArrowUpRight } from "lucide-react";
+import { FolderPlus, Images, Film, Plus, ArrowUpRight, Pencil } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { albums, media, sections } from "@/lib/db/schema";
-import { createAlbum, createSection, deleteAlbum, deleteSection } from "@/app/actions";
+import { createAlbum, createSection, updateAlbum, updateSection, deleteAlbum, deleteSection } from "@/app/actions";
 import { UploadPanel } from "./upload-panel";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const db = getDb();
   const [sectionRows, albumRows, mediaRows] = await Promise.all([
-    db.select().from(sections).orderBy(desc(sections.createdAt)),
+    db.select().from(sections).orderBy(desc(sections.sortOrder), desc(sections.createdAt)),
     db.select().from(albums).orderBy(desc(albums.createdAt)),
     db.select({ id: media.id, mediaType: media.mediaType, status: media.status }).from(media),
   ]);
@@ -45,7 +45,8 @@ export default async function DashboardPage() {
             <label>Collection<select name="sectionId" required defaultValue=""><option value="" disabled>Select collection</option>{sectionRows.map((s)=><option key={s.id} value={s.id}>{s.title}</option>)}</select></label>
             <label>Album name<input name="title" placeholder="e.g. Goa trip 2026" required minLength={2} maxLength={160}/></label>
             <label>Location<input name="location" placeholder="Optional"/></label>
-            <label>Date<input name="startDate" type="date"/></label>
+            <div className="date-fields"><label>From<input name="startDate" type="date"/></label><label>To<input name="endDate" type="date"/></label></div>
+            <label>Description<textarea name="description" placeholder="Optional details about this album" rows={2}/></label>
             <button className="primary-button" type="submit" disabled={sectionRows.length === 0}>Create album</button>
           </form>
         </div>
@@ -58,10 +59,36 @@ export default async function DashboardPage() {
               const children = albumRows.filter((album) => album.sectionId === section.id);
               return <article className="collection-row" key={section.id}>
                 <div className="collection-info"><span className="collection-icon"><FolderPlus size={18}/></span><div><h3>{section.title}</h3><p>{section.description || "No description"} · {children.length} albums</p></div></div>
-                <form action={deleteSection}><input type="hidden" name="id" value={section.id}/><button className="text-danger" type="submit">Delete collection</button></form>
+                <details className="edit-details">
+                  <summary><Pencil size={13}/> Edit collection</summary>
+                  <form action={updateSection} className="inline-edit-form">
+                    <input type="hidden" name="id" value={section.id}/>
+                    <label>Name<input name="title" defaultValue={section.title} required minLength={2} maxLength={120}/></label>
+                    <label>Description<textarea name="description" defaultValue={section.description || ""} rows={2}/></label>
+                    <button className="primary-button" type="submit">Save collection</button>
+                  </form>
+                </details>
+                <form action={deleteSection} className="delete-form">
+                  <input type="hidden" name="id" value={section.id}/>
+                  <button className="text-danger" type="submit">Delete collection and its albums</button>
+                </form>
                 {children.map((album) => <div className="album-row" key={album.id}>
                   <div><Link href={`/dashboard/${album.id}`}><strong>{album.title} <ArrowUpRight size={12} className="inline-icon"/></strong></Link><span>{album.location || "No location"}{album.startDate ? ` · ${album.startDate}` : ""}</span></div>
-                  <form action={deleteAlbum}><input type="hidden" name="id" value={album.id}/><button className="text-danger" type="submit">Delete</button></form>
+                  <div className="album-actions">
+                    <details className="edit-details">
+                      <summary><Pencil size={12}/> Edit</summary>
+                      <form action={updateAlbum} className="inline-edit-form">
+                        <input type="hidden" name="id" value={album.id}/>
+                        <label>Title<input name="title" defaultValue={album.title} required minLength={2} maxLength={160}/></label>
+                        <label>Location<input name="location" defaultValue={album.location || ""}/></label>
+                        <label>From<input name="startDate" type="date" defaultValue={album.startDate || ""}/></label>
+                        <label>To<input name="endDate" type="date" defaultValue={album.endDate || ""}/></label>
+                        <label>Description<textarea name="description" defaultValue={album.description || ""} rows={2}/></label>
+                        <button className="primary-button" type="submit">Save album</button>
+                      </form>
+                    </details>
+                    <form action={deleteAlbum}><input type="hidden" name="id" value={album.id}/><button className="text-danger" type="submit">Delete</button></form>
+                  </div>
                 </div>)}
               </article>;
             })}

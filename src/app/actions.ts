@@ -13,8 +13,10 @@ export async function createSection(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   if (title.length < 2 || title.length > 120) throw new Error("Section title must be 2–120 characters.");
-  const slug = `${slugify(title)}-${crypto.randomUUID().slice(0, 6)}`;
-  await getDb().insert(sections).values({ title, slug, description: description || null });
+  await getDb().insert(sections).values({
+    title, slug: `${slugify(title)}-${crypto.randomUUID().slice(0, 6)}`,
+    description: description || null,
+  });
   revalidatePath("/dashboard");
 }
 
@@ -24,7 +26,9 @@ export async function updateSection(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   if (!id || title.length < 2 || title.length > 120) throw new Error("Invalid section details.");
-  await getDb().update(sections).set({ title, description: description || null, updatedAt: new Date() }).where(eq(sections.id, id));
+  await getDb().update(sections).set({
+    title, description: description || null, updatedAt: new Date(),
+  }).where(eq(sections.id, id));
   revalidatePath("/dashboard");
 }
 
@@ -50,15 +54,36 @@ export async function createAlbum(formData: FormData) {
   const description = String(formData.get("description") ?? "").trim();
   const location = String(formData.get("location") ?? "").trim();
   const startDate = String(formData.get("startDate") ?? "");
-  if (!sectionId || title.length < 2 || title.length > 160) throw new Error("Select a section and enter a valid album title.");
+  const endDate = String(formData.get("endDate") ?? "");
+  if (!sectionId || title.length < 2 || title.length > 160) throw new Error("Select a collection and enter a valid album title.");
+  if (startDate && endDate && endDate < startDate) throw new Error("End date cannot be before start date.");
   const db = getDb();
   const [section] = await db.select({ id: sections.id }).from(sections).where(eq(sections.id, sectionId)).limit(1);
-  if (!section) throw new Error("Selected section was not found.");
+  if (!section) throw new Error("Selected collection was not found.");
   await db.insert(albums).values({
     sectionId, title, slug: `${slugify(title)}-${crypto.randomUUID().slice(0, 6)}`,
-    description: description || null, location: location || null, startDate: startDate || null,
+    description: description || null, location: location || null,
+    startDate: startDate || null, endDate: endDate || null,
   });
   revalidatePath("/dashboard");
+}
+
+export async function updateAlbum(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const location = String(formData.get("location") ?? "").trim();
+  const startDate = String(formData.get("startDate") ?? "");
+  const endDate = String(formData.get("endDate") ?? "");
+  if (!id || title.length < 2 || title.length > 160) throw new Error("Invalid album details.");
+  if (startDate && endDate && endDate < startDate) throw new Error("End date cannot be before start date.");
+  await getDb().update(albums).set({
+    title, description: description || null, location: location || null,
+    startDate: startDate || null, endDate: endDate || null, updatedAt: new Date(),
+  }).where(eq(albums.id, id));
+  revalidatePath("/dashboard");
+  revalidatePath(`/dashboard/${id}`);
 }
 
 export async function deleteAlbum(formData: FormData) {

@@ -13,12 +13,14 @@ A private, single-admin memories archive for travel, childhood, family, school, 
 ## Implemented
 - Private home page and admin login
 - Signed, HTTP-only admin session cookie
-- Dashboard with collection and album creation/deletion
+- Dashboard with collection and album create, edit, and delete
+- Album location, description, and date range fields
 - Drizzle schema for sections, albums, media, and tags
 - Direct browser-to-R2 uploads using short-lived presigned URLs
-- R2 object verification after upload
+- Upload size/type checks and R2 object verification before marking media ready
 - Authenticated, short-lived media viewing URLs
-- Album media gallery
+- Album photo/video gallery with filename/caption search
+- Full-screen photo viewer
 - R2 object cleanup when deleting albums or collections
 - GitHub Actions lint, typecheck, and build workflow
 
@@ -29,9 +31,13 @@ A private, single-admin memories archive for travel, childhood, family, school, 
    ```bash
    node scripts/hash-password.mjs "use-a-long-unique-password"
    ```
-4. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and a random `AUTH_SECRET` of at least 32 characters.
-5. Add Neon `DATABASE_URL` and R2 credentials/endpoint.
-6. Install and migrate:
+4. Generate a session secret:
+   ```bash
+   openssl rand -base64 48
+   ```
+5. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, and `AUTH_SECRET`.
+6. Add Neon `DATABASE_URL` and R2 credentials/endpoint.
+7. Install and migrate:
    ```bash
    npm install
    npm run db:generate
@@ -40,7 +46,7 @@ A private, single-admin memories archive for travel, childhood, family, school, 
    ```
 
 ## Cloudflare R2 CORS
-Add a bucket CORS rule allowing your app origin to send `PUT` requests and the `Content-Type` request header. Expose the `ETag` response header if you later add resumable/multipart uploads. Keep the bucket private; do not enable public access.
+Add a bucket CORS rule allowing your app origin to send `PUT` requests and the `Content-Type` request header. Keep the bucket private; do not enable public access. The R2 key must have the permissions needed to put, get, head, and delete objects.
 
 ## Security and production notes
 - Never commit `.env.local` or real credentials.
