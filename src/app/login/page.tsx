@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { LoginForm } from "./login-form";
@@ -10,7 +11,7 @@ export default async function LoginPage() {
   return (
     <main className="login-wrap">
       <div className="login-card">
-        <a className="brand" href="/"><span className="brand-mark">M</span><span>MemoryMiles</span></a>
+        <Link className="brand" href="/"><span className="brand-mark">M</span><span>MemoryMiles</span></Link>
         <p className="eyebrow">Private archive</p>
         <h1>Welcome back.</h1>
         <p className="muted">Sign in to manage your memories.</p>

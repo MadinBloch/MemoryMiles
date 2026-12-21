@@ -11,7 +11,7 @@ export default function HomePage() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <a className="brand" href="/"><span className="brand-mark">M</span><span>MemoryMiles</span></a>
+        <Link className="brand" href="/"><span className="brand-mark">M</span><span>MemoryMiles</span></Link>
         <Link className="nav-login" href="/login"><LockKeyhole size={15}/> Private login <ArrowUpRight size={14}/></Link>
       </header>
       <section className="hero">
