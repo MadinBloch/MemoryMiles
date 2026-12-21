@@ -1,15 +1,15 @@
 import "dotenv/config";
 import { defineConfig } from "drizzle-kit";
 
-if (!process.env.DATABASE_URL) {
-  throw new Error("DATABASE_URL is required to run Drizzle Kit commands.");
-}
-
+// Drizzle Kit needs a URL in its config even for offline schema generation.
+// The placeholder is never used to connect; "db:migrate" needs the real DATABASE_URL.
 export default defineConfig({
   schema: "./src/lib/db/schema.ts",
   out: "./drizzle",
   dialect: "postgresql",
-  dbCredentials: { url: process.env.DATABASE_URL },
+  dbCredentials: {
+    url: process.env.DATABASE_URL || "postgresql://placeholder:placeholder@localhost:5432/placeholder",
+  },
   strict: true,
   verbose: true,
 });

@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Generate database migrations
+        run: npm run db:generate
       - name: Lint
         run: npm run lint
       - name: Type check
