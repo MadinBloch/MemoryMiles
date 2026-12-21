@@ -2,38 +2,44 @@
 
 A private, single-user digital memories archive for travel, childhood, family, school, college, and special occasions.
 
-## Planned stack
+## Stack
 
-- Next.js 16 (App Router) + TypeScript
-- Tailwind CSS
-- Neon PostgreSQL
-- Drizzle ORM
+- Next.js 16.5.3 (App Router) + React + TypeScript
+- Tailwind CSS 4
+- Neon PostgreSQL + Drizzle ORM
 - Cloudflare R2 for original photos and videos
 - Vercel for hosting
 - Custom single-admin authentication (no Google sign-in dependency)
 
-## Core product decisions
+## Product decisions
 
-- The application is private; there is no public user-facing travel platform.
-- Sections and albums are database-driven and can be added, edited, reordered, and deleted from the dashboard.
-- Original media is stored in a private Cloudflare R2 bucket. The database stores metadata and object keys, not binary media.
-- Uploads use short-lived presigned URLs so large media files do not pass through Vercel Functions.
-- Media is viewed inside the website using authenticated access and short-lived signed URLs.
-- Secrets stay in server-side environment variables. Never commit `.env.local`.
+- Private, single-user application. No public travel platform or public albums.
+- Sections and albums are database-driven; add, edit, reorder, and delete them from the dashboard.
+- Original media lives in a private Cloudflare R2 bucket. PostgreSQL stores metadata and object keys only.
+- Browser-to-R2 uploads use short-lived presigned URLs. Large files must not be proxied through Vercel Functions.
+- Media is displayed inside the website using authenticated access and short-lived signed URLs.
+- Secrets stay server-side. Never commit `.env.local`.
+- Keep an independent backup of original photos and videos.
 
-## Planned sections
+## Current status
 
-- Travel Memories
-- Childhood Memories
-- Family Memories
-- School & College
-- Special Moments
+**Phase 1 – Project foundation:** initialized.
 
-These are examples only; actual sections are created dynamically from the dashboard.
+- Next.js App Router scaffold
+- TypeScript and Tailwind CSS 4
+- Neon serverless connection helper
+- Initial Drizzle schema for sections, albums, media, and tags
+- Environment variable example
+- Private-by-default product notes
 
-## Development
+Database migrations, admin authentication, R2 upload flow, and gallery management are the next implementation phases. They are not active until credentials are configured and tested.
 
-Requirements: Node.js 20.9+ and npm.
+## Requirements
+
+- Node.js 20.9 or newer (Node.js 22 recommended)
+- npm
+
+## Local setup
 
 ```bash
 npm install
@@ -41,22 +47,35 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Fill the required values in `.env.local` before enabling database, authentication, or media-storage integrations.
+Set `DATABASE_URL` in `.env.local` before running database commands.
+
+## Commands
+
+```bash
+npm run dev
+npm run lint
+npm run typecheck
+npm run build
+npm run db:generate
+npm run db:migrate
+```
 
 ## Environment variables
 
-See [`.env.example`](.env.example). Do not put secrets in variables prefixed with `NEXT_PUBLIC_`.
+See [`.env.example`](.env.example). Never prefix secrets with `NEXT_PUBLIC_`.
+
+## Planned sections
+
+Travel Memories, Childhood Memories, Family Memories, School & College, and Special Moments are suggested examples only. Actual sections are created dynamically from the dashboard.
 
 ## Roadmap
 
-1. Project foundation and shared UI shell
-2. Neon + Drizzle schema and database health check
+1. Project foundation (current)
+2. Verify Neon connection and create migrations
 3. Secure single-admin login and protected dashboard
 4. Private R2 bucket and direct presigned uploads
-5. Dynamic sections and albums
+5. Dynamic section and album management
 6. Photo/video gallery, viewer, search, and filters
 7. Vercel deployment, backups, and security checks
 
-## Important
-
-GitHub stores source code only. It is not used as photo/video storage. Keep an independent copy of original media as a backup.
+GitHub stores source code only; it is not used as photo/video storage.
