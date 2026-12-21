@@ -106,3 +106,43 @@ export async function reorderSections(ids: string[]) {
   ));
   revalidatePath("/dashboard");
 }
+export async function moveSection(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const direction = String(formData.get("direction") ?? "");
+  if (!id || (direction !== "up" && direction !== "down")) throw new Error("Invalid section move.");
+  const db = getDb();
+  const rows = await db.select({ id: sections.id }).from(sections)
+    .orderBy(asc(sections.sortOrder), asc(sections.createdAt));
+  const index = rows.findIndex((row) => row.id === id);
+  const targetIndex = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || targetIndex < 0 || targetIndex >= rows.length) return;
+  const reordered = [...rows];
+  [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+  await Promise.all(reordered.map((row, position) =>
+    db.update(sections).set({ sortOrder: position, updatedAt: new Date() }).where(eq(sections.id, row.id)),
+  ));
+  revalidatePath("/dashboard");
+}
+
+export async function moveAlbum(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const direction = String(formData.get("direction") ?? "");
+  if (!id || (direction !== "up" && direction !== "down")) throw new Error("Invalid album move.");
+  const db = getDb();
+  const [current] = await db.select({ sectionId: albums.sectionId }).from(albums).where(eq(albums.id, id)).limit(1);
+  if (!current) throw new Error("Album not found.");
+  const rows = await db.select({ id: albums.id }).from(albums)
+    .where(eq(albums.sectionId, current.sectionId))
+    .orderBy(asc(albums.sortOrder), asc(albums.createdAt));
+  const index = rows.findIndex((row) => row.id === id);
+  const targetIndex = direction === "up" ? index - 1 : index + 1;
+  if (index < 0 || targetIndex < 0 || targetIndex >= rows.length) return;
+  const reordered = [...rows];
+  [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+  await Promise.all(reordered.map((row, position) =>
+    db.update(albums).set({ sortOrder: position, updatedAt: new Date() }).where(eq(albums.id, row.id)),
+  ));
+  revalidatePath("/dashboard");
+}

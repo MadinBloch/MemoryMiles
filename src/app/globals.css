@@ -193,3 +193,9 @@ button, input { font: inherit; }
   .album-actions { gap:9px; }
   .date-fields { grid-template-columns:1fr 1fr; }
 }
+
+.collection-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.order-actions { display:flex; align-items:center; gap:3px; }
+.order-actions form { margin:0; }
+.icon-action { display:grid; width:27px; height:27px; place-items:center; border:1px solid var(--line); border-radius:6px; background:#fffefa; color:#777267; cursor:pointer; }
+.icon-action:hover { border-color:#c8b3a5; color:var(--rust); }

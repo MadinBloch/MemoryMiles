@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { desc } from "drizzle-orm";
+import { asc, desc } from "drizzle-orm";
 import { FolderPlus, Images, Film, Plus, ArrowUpRight, Pencil } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { albums, media, sections } from "@/lib/db/schema";
@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const db = getDb();
   const [sectionRows, albumRows, mediaRows] = await Promise.all([
-    db.select().from(sections).orderBy(desc(sections.sortOrder), desc(sections.createdAt)),
-    db.select().from(albums).orderBy(desc(albums.createdAt)),
+    db.select().from(sections).orderBy(asc(sections.sortOrder), desc(sections.createdAt)),
+    db.select().from(albums).orderBy(asc(albums.sortOrder), desc(albums.createdAt)),
     db.select({ id: media.id, mediaType: media.mediaType, status: media.status }).from(media),
   ]);
   const readyCount = mediaRows.filter((item) => item.status === "ready").length;
