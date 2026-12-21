@@ -1,43 +1,33 @@
-const plannedCollections = [
-  { number: "01", title: "Travel memories", description: "Trips, places, routes, and the moments worth keeping." },
-  { number: "02", title: "Childhood", description: "Old photographs and memories from growing up." },
-  { number: "03", title: "Family & special moments", description: "People, celebrations, and days you want to remember." },
+import Link from "next/link";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
+
+const highlights = [
+  { number: "01", title: "Journeys", text: "Trips, places, and the stories behind every photograph." },
+  { number: "02", title: "Growing up", text: "Childhood, school, college, and all the in-between years." },
+  { number: "03", title: "People & moments", text: "Family, friends, celebrations, and everyday memories." },
 ];
 
 export default function HomePage() {
   return (
     <main className="page-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="MemoryMiles home">
-          <span className="brand-mark">M</span>
-          <span>MemoryMiles</span>
-        </a>
-        <span className="private-note">A private memories archive</span>
+        <a className="brand" href="/"><span className="brand-mark">M</span><span>MemoryMiles</span></a>
+        <Link className="nav-login" href="/login"><LockKeyhole size={15}/> Private login <ArrowUpRight size={14}/></Link>
       </header>
       <section className="hero">
-        <p className="eyebrow">A place for the moments that matter</p>
-        <h1>Every memory deserves a place.</h1>
-        <p className="hero-copy">
-          Keep your journeys, childhood photographs, family moments, and favourite videos together in one private space.
-        </p>
+        <p className="eyebrow">A personal archive, made to last</p>
+        <h1>Some moments are too good to forget.</h1>
+        <p className="hero-copy">A quiet place to keep your journeys, childhood photographs, family moments, and favourite videos — all together, and only for you.</p>
+        <Link className="hero-link" href="/login">Open your memories <ArrowUpRight size={16}/></Link>
       </section>
-      <section className="foundation" aria-labelledby="collections-heading">
-        <div>
-          <h2 id="collections-heading">Your collections</h2>
-          <p>Your sections and albums will appear here once the dashboard is connected.</p>
-        </div>
-        <span className="status-pill">Foundation setup</span>
+      <section className="home-intro">
+        <div><p className="eyebrow">KEEP WHAT MATTERS</p><h2>Every chapter of your life, in one place.</h2></div>
+        <p>Organise memories into collections and albums. Add photos and videos, revisit old days, and keep the originals in private storage.</p>
       </section>
-      <section className="section-grid" aria-label="Example memory collections">
-        {plannedCollections.map((collection) => (
-          <article className="section-card" key={collection.number}>
-            <span className="section-number">{collection.number}</span>
-            <h3>{collection.title}</h3>
-            <p>{collection.description}</p>
-          </article>
-        ))}
+      <section className="home-grid">
+        {highlights.map((item)=><article className="home-card" key={item.number}><span>{item.number}</span><h3>{item.title}</h3><p>{item.text}</p></article>)}
       </section>
-      <footer className="footer">MemoryMiles · Your memories stay yours.</footer>
+      <footer className="footer"><span>MemoryMiles</span><span>Private by design. Personal by nature.</span></footer>
     </main>
   );
 }
