@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { asc, desc } from "drizzle-orm";
-import { FolderPlus, Images, Film, Plus, ArrowUpRight, Pencil } from "lucide-react";
+import { FolderPlus, Images, Film, Plus, ArrowUpRight, Pencil, ChevronUp, ChevronDown } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { albums, media, sections } from "@/lib/db/schema";
-import { createAlbum, createSection, updateAlbum, updateSection, deleteAlbum, deleteSection } from "@/app/actions";
+import { createAlbum, createSection, updateAlbum, updateSection, deleteAlbum, deleteSection, moveAlbum, moveSection } from "@/app/actions";
 import { UploadPanel } from "./upload-panel";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +58,7 @@ export default async function DashboardPage() {
             {sectionRows.map((section) => {
               const children = albumRows.filter((album) => album.sectionId === section.id);
               return <article className="collection-row" key={section.id}>
-                <div className="collection-info"><span className="collection-icon"><FolderPlus size={18}/></span><div><h3>{section.title}</h3><p>{section.description || "No description"} · {children.length} albums</p></div></div>
+                <div className="collection-top"><div className="collection-info"><span className="collection-icon"><FolderPlus size={18}/></span><div><h3>{section.title}</h3><p>{section.description || "No description"} · {children.length} albums</p></div></div><div className="order-actions"><form action={moveSection}><input type="hidden" name="id" value={section.id}/><input type="hidden" name="direction" value="up"/><button className="icon-action" type="submit" aria-label="Move collection up"><ChevronUp size={15}/></button></form><form action={moveSection}><input type="hidden" name="id" value={section.id}/><input type="hidden" name="direction" value="down"/><button className="icon-action" type="submit" aria-label="Move collection down"><ChevronDown size={15}/></button></form></div></div>
                 <details className="edit-details">
                   <summary><Pencil size={13}/> Edit collection</summary>
                   <form action={updateSection} className="inline-edit-form">
@@ -74,7 +74,7 @@ export default async function DashboardPage() {
                 </form>
                 {children.map((album) => <div className="album-row" key={album.id}>
                   <div><Link href={`/dashboard/${album.id}`}><strong>{album.title} <ArrowUpRight size={12} className="inline-icon"/></strong></Link><span>{album.location || "No location"}{album.startDate ? ` · ${album.startDate}` : ""}</span></div>
-                  <div className="album-actions">
+                  <div className="album-actions"><div className="order-actions"><form action={moveAlbum}><input type="hidden" name="id" value={album.id}/><input type="hidden" name="direction" value="up"/><button className="icon-action" type="submit" aria-label="Move album up"><ChevronUp size={13}/></button></form><form action={moveAlbum}><input type="hidden" name="id" value={album.id}/><input type="hidden" name="direction" value="down"/><button className="icon-action" type="submit" aria-label="Move album down"><ChevronDown size={13}/></button></form></div>
                     <details className="edit-details">
                       <summary><Pencil size={12}/> Edit</summary>
                       <form action={updateAlbum} className="inline-edit-form">

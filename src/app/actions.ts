@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { albums, media, sections } from "@/lib/db/schema";
@@ -13,9 +13,11 @@ export async function createSection(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   if (title.length < 2 || title.length > 120) throw new Error("Section title must be 2–120 characters.");
-  await getDb().insert(sections).values({
+  const db = getDb();
+  const existing = await db.select({ id: sections.id }).from(sections);
+  await db.insert(sections).values({
     title, slug: `${slugify(title)}-${crypto.randomUUID().slice(0, 6)}`,
-    description: description || null,
+    description: description || null, sortOrder: existing.length,
   });
   revalidatePath("/dashboard");
 }
@@ -60,10 +62,11 @@ export async function createAlbum(formData: FormData) {
   const db = getDb();
   const [section] = await db.select({ id: sections.id }).from(sections).where(eq(sections.id, sectionId)).limit(1);
   if (!section) throw new Error("Selected collection was not found.");
+  const existingAlbums = await db.select({ id: albums.id }).from(albums).where(eq(albums.sectionId, sectionId));
   await db.insert(albums).values({
     sectionId, title, slug: `${slugify(title)}-${crypto.randomUUID().slice(0, 6)}`,
     description: description || null, location: location || null,
-    startDate: startDate || null, endDate: endDate || null,
+    startDate: startDate || null, endDate: endDate || null, sortOrder: existingAlbums.length,
   });
   revalidatePath("/dashboard");
 }
