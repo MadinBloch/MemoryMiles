@@ -46,7 +46,7 @@ A private, single-admin memories archive for travel, childhood, family, school, 
    ```
 
 ## Cloudflare R2 CORS
-Add a bucket CORS rule allowing your app origin to send `PUT` requests and the `Content-Type` request header. Keep the bucket private; do not enable public access. The R2 key must have the permissions needed to put, get, head, and delete objects.
+Apply the example in [`docs/r2-cors.json`](docs/r2-cors.json), replacing the production origin with your real domain. It allows browser `PUT` uploads and `GET`/`HEAD` media viewing. Keep the bucket private; do not enable public access. The R2 key must have permissions to put, get, head, and delete objects.
 
 ## Security and production notes
 - Never commit `.env.local` or real credentials.
