@@ -46,7 +46,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ albumId:
 
       <section className="dashboard-section album-files-section">
         <div className="section-heading"><div><p className="eyebrow">ALBUM CONTENTS</p><h2>Your files</h2><p className="muted">You can preview or delete each photo and video below.</p></div><span className="status-pill">{items.length} total files</span></div>
-        <MediaGallery items={items}/>
+        <MediaGallery items={items} albumId={album.id}/>
       </section>
     </div>
   );

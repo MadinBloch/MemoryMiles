@@ -279,3 +279,18 @@ button, input { font: inherit; }
 .upload-fixed-album span{color:#7d8875;font-size:11px;font-weight:400}
 .album-files-section .media-grid{margin-top:18px}
 @media(max-width:680px){.album-admin-counts{width:100%}.album-admin-counts span{flex:1;justify-content:center}.media-tile-footer{align-items:flex-start}.media-delete-button{padding:7px}}
+
+
+/* Select and delete multiple album files */
+.media-bulk-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;padding:12px 14px;border:1px solid #e5e8df;border-radius:10px;background:#fff}
+.media-select-all,.media-item-select{display:inline-flex;align-items:center;gap:8px;color:#505c48;font-size:13px;font-weight:600;cursor:pointer}
+.media-select-all input,.media-item-select input{width:16px;height:16px;accent-color:#647957;cursor:pointer}
+.media-selected-count{color:var(--muted);font-size:12px}
+.media-bulk-delete{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:9px 12px;border:1px solid #ecd7d3;border-radius:8px;background:#fff8f7;color:#9a5148;font-size:12px;font-weight:650;cursor:pointer}
+.media-bulk-delete:hover:not(:disabled){background:#fbecea}
+.media-bulk-delete:disabled{opacity:.4;cursor:not-allowed}
+.media-select-card{min-width:0;padding:9px;border:1px solid #e7eae3;border-radius:11px;background:#fff}
+.media-item-select{margin:0 0 8px 2px}
+.media-select-card .media-tile{border:0;padding:0;box-shadow:none}
+.media-bulk-message{margin:10px 0;padding:10px 12px;border-radius:8px;background:#eff5eb;color:#4d6945;font-size:13px}
+@media(max-width:600px){.media-bulk-toolbar{gap:10px}.media-bulk-delete{width:100%;justify-content:center;margin-left:0}.media-select-card{padding:7px}}
