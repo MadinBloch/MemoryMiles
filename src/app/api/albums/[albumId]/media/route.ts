@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { albums, media } from "@/lib/db/schema";
-import { createDownloadUrl, createViewUrl } from "@/lib/storage";
+import { createDownloadUrl, createExistingThumbnailViewUrl, createViewUrl, thumbnailObjectKey } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 const PAGE_SIZE = 36;
