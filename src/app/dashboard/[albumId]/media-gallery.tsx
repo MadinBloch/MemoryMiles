@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Trash2, CheckSquare, Square } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { deleteMediaBulk } from "@/app/actions";
 import { MediaTile } from "./media-tile";
 
