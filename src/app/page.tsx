@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { and, asc, count, desc, eq } from "drizzle-orm";
-import { ArrowDown, ArrowUpRight, Camera, Film, Sparkles } from "lucide-react";
+import { ArrowDown, Camera, Film, Sparkles } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { albums, media, sections } from "@/lib/db/schema";
 import { createExistingThumbnailViewUrl, createViewUrl, thumbnailObjectKey } from "@/lib/storage";
