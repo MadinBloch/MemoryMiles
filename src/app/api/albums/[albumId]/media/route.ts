@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const hasMore = rows.length > PAGE_SIZE;
   const items = await Promise.all(rows.filter(x=>x.status==="ready").slice(0, PAGE_SIZE).map(async item=>({
     id:item.id, originalFileName:item.originalFileName, mediaType:item.mediaType, caption:item.caption,
-    url:await createViewUrl(item.objectKey), downloadUrl:await createDownloadUrl(item.objectKey,item.originalFileName),
+    url:await createViewUrl(item.objectKey), thumbnailUrl: item.mediaType === "image" ? await createExistingThumbnailViewUrl(thumbnailObjectKey(albumId, item.id)) : null, downloadUrl:await createDownloadUrl(item.objectKey,item.originalFileName),
   })));
   return NextResponse.json({ items, hasMore }, { headers: { "Cache-Control": "private, no-store" } });
 }
