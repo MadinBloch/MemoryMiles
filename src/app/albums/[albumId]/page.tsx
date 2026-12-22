@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { ArrowLeft, Camera, MapPin } from "lucide-react";
 import PublicAlbumGallery from "./public-album-gallery";
 import { getDb } from "@/lib/db";
@@ -17,7 +17,7 @@ export default async function PublicAlbumPage({ params }: { params: Promise<{ al
     .from(albums).innerJoin(sections, eq(albums.sectionId, sections.id)).where(eq(albums.id, albumId)).limit(1);
   if (!album) notFound();
   const rows = await db.select({ id: media.id, objectKey: media.objectKey, originalFileName: media.originalFileName, mediaType: media.mediaType, status: media.status, caption: media.caption })
-    .from(media).where(eq(media.albumId, albumId)).orderBy(asc(media.sortOrder), asc(media.createdAt)).limit(PAGE_SIZE + 1);
+    .from(media).where(and(eq(media.albumId, albumId), eq(media.status, "ready"))).orderBy(asc(media.sortOrder), asc(media.createdAt)).limit(PAGE_SIZE + 1);
   const hasMore = rows.length > PAGE_SIZE;
   const ready = await Promise.all(rows.filter(x=>x.status==="ready").slice(0, PAGE_SIZE).map(async item=>({
     id:item.id, originalFileName:item.originalFileName, mediaType:item.mediaType, caption:item.caption,
