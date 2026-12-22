@@ -1,4 +1,4 @@
-import { desc, count, eq } from "drizzle-orm";
+import { and, desc, count, eq } from "drizzle-orm";
 import { createViewUrl } from "@/lib/storage";
 import Link from "next/link";
 import { FolderPlus, Images, Film, Upload, ArrowUpRight } from "lucide-react";
@@ -12,8 +12,8 @@ export default async function DashboardPage() {
   const [sectionRows, albumRows, photoRows, videoRows, recentRows] = await Promise.all([
     db.select({ total: count() }).from(sections),
     db.select({ total: count() }).from(albums),
-    db.select({ total: count() }).from(media).where(eq(media.status, "ready")).where(eq(media.mediaType, "image")),
-    db.select({ total: count() }).from(media).where(eq(media.status, "ready")).where(eq(media.mediaType, "video")),
+    db.select({ total: count() }).from(media).where(and(eq(media.status, "ready"), eq(media.mediaType, "image"))),
+    db.select({ total: count() }).from(media).where(and(eq(media.status, "ready"), eq(media.mediaType, "video"))),
     db.select({ id: media.id, albumId: media.albumId, objectKey: media.objectKey, mediaType: media.mediaType, name: media.originalFileName }).from(media).where(eq(media.status, "ready")).orderBy(desc(media.createdAt)).limit(8),
   ]);
   const photos = photoRows[0]?.total ?? 0;
