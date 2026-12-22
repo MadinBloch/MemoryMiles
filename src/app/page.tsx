@@ -14,13 +14,15 @@ export default async function HomePage() {
     db.select().from(albums).orderBy(asc(albums.sortOrder), desc(albums.createdAt)),
     db.select({ id: media.id, albumId: media.albumId, objectKey: media.objectKey, mediaType: media.mediaType, originalFileName: media.originalFileName, caption: media.caption, status: media.status, createdAt: media.createdAt })
       .from(media).where(eq(media.status, "ready")).orderBy(desc(media.createdAt)).limit(48),
+    db.select({ total: count() }).from(media).where(and(eq(media.status, "ready"), eq(media.mediaType, "image"))),
+    db.select({ total: count() }).from(media).where(and(eq(media.status, "ready"), eq(media.mediaType, "video"))),
   ]);
   const urls = await Promise.all(mediaRows.map(async (item) => ({ ...item, url: await createViewUrl(item.objectKey) })));
   const byAlbum = new Map<string, typeof urls>();
   for (const item of urls) byAlbum.set(item.albumId, [...(byAlbum.get(item.albumId) ?? []), item]);
-  const photos = mediaRows.filter((item) => item.mediaType === "image").length;
-  const videos = mediaRows.filter((item) => item.mediaType === "video").length;
-  const featured = urls[0];
+  const photos = photoTotal[0]?.total ?? 0;
+  const videos = videoTotal[0]?.total ?? 0;
+  const featured = urls.find((item) => item.mediaType === "image") ?? urls[0];
 
   return <main className="public-shell">
     <header className="public-nav"><Link className="public-brand" href="/"><span className="brand-symbol">M</span><span>MemoryMiles</span></Link><nav><a href="#collections">Collections</a><a href="#latest">Latest memories</a><Link className="admin-entry" href="/login"><LockKeyhole size={15}/> Admin</Link></nav></header>
