@@ -37,6 +37,18 @@ export async function createViewUrl(key: string) {
   return getSignedUrl(getClient(), command, { expiresIn: env.R2_PRESIGN_TTL_SECONDS });
 }
 
+export async function createDownloadUrl(key: string, fileName: string) {
+  const safeName = fileName.replace(/[\\r\\n"]/g, "_").trim() || "memory";
+  const fallbackName = safeName.replace(/[^\\x20-\\x7E]/g, "_");
+  const disposition = `attachment; filename="${fallbackName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`;
+  const command = new GetObjectCommand({
+    Bucket: env.R2_BUCKET_NAME,
+    Key: key,
+    ResponseContentDisposition: disposition,
+  });
+  return getSignedUrl(getClient(), command, { expiresIn: env.R2_PRESIGN_TTL_SECONDS });
+}
+
 export async function verifyStoredObject(key: string, expectedSize: number, expectedType: string) {
   const result = await getClient().send(new HeadObjectCommand({
     Bucket: env.R2_BUCKET_NAME,
