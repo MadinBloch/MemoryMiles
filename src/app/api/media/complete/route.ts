@@ -8,6 +8,8 @@ import { createWebpThumbnail, thumbnailObjectKey, verifyStoredObject } from "@/l
 
 const schema = z.object({ mediaId: z.string().uuid() });
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
   try {
     await requireAdmin();
