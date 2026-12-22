@@ -1,23 +1,42 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CloudUpload, FileImage, Film } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CloudUpload, FileImage, Film, X, CheckCircle2, AlertCircle } from "lucide-react";
 
 type AlbumOption = { id: string; title: string };
+const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/webm,video/quicktime,video/x-m4v";
+const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
 export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [albumId, setAlbumId] = useState("");
+  const router = useRouter();
+  const [albumId, setAlbumId] = useState(albums.length === 1 ? albums[0].id : "");
+  const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
+  const [completed, setCompleted] = useState(0);
   const [message, setMessage] = useState("");
+  const [failed, setFailed] = useState(false);
 
-  async function upload(files: FileList | null) {
-    if (!files?.length) return;
-    if (!albumId) { setMessage("Select an album first."); return; }
-    setBusy(true); setMessage("");
-    let completed = 0;
+  function addFiles(list: FileList | null) {
+    if (!list?.length) return;
+    setFiles((current) => [...current, ...Array.from(list)]);
+    setMessage("");
+    setFailed(false);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function removeFile(index: number) {
+    setFiles((current) => current.filter((_, i) => i !== index));
+  }
+
+  async function startUpload() {
+    if (!albumId) { setMessage("Please choose an album first."); setFailed(true); return; }
+    if (!files.length) { setMessage("Please select at least one photo or video."); setFailed(true); return; }
+    setBusy(true); setCompleted(0); setMessage(""); setFailed(false);
+    let count = 0;
     try {
-      for (const file of Array.from(files)) {
+      for (const file of files) {
         const intentResponse = await fetch("/api/media/upload-url", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ albumId, fileName: file.name, mimeType: file.type, sizeBytes: file.size }),
@@ -36,28 +55,55 @@ export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
           const result = await completeResponse.json();
           throw new Error(result.error ?? `Could not finish ${file.name}`);
         }
-        completed++;
+        count++;
+        setCompleted(count);
       }
-      setMessage(`${completed} file(s) uploaded successfully.`);
+      setMessage(`${count} file(s) uploaded successfully.`);
+      setFiles([]);
+      router.refresh();
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Upload failed.");
+      setMessage(error instanceof Error ? error.message : "Upload failed. Please try again.");
+      setFailed(true);
     } finally {
       setBusy(false);
-      if (inputRef.current) inputRef.current.value = "";
     }
   }
 
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+  const progress = files.length ? Math.round((completed / files.length) * 100) : 0;
+
   return (
-    <div className="upload-card">
-      <label>Choose album<select value={albumId} onChange={(e)=>setAlbumId(e.target.value)}><option value="">Select album</option>{albums.map((a)=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>
-      <button className="drop-zone" type="button" disabled={busy || albums.length === 0} onClick={()=>inputRef.current?.click()}>
-        <CloudUpload size={30}/>
-        <strong>{busy ? "Uploading files…" : "Choose photos or videos"}</strong>
-        <span>Images and videos · Maximum file size set in environment</span>
-        <div className="upload-types"><span><FileImage size={15}/> Photos</span><span><Film size={15}/> Videos</span></div>
-      </button>
-      <input ref={inputRef} hidden type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/webm,video/quicktime,video/x-m4v" onChange={(e)=>void upload(e.target.files)}/>
-      {message ? <p className="upload-message" role="status">{message}</p> : null}
+    <div className="upload-workflow">
+      <section className="upload-step">
+        <div className="upload-step-heading"><span className="upload-step-number">1</span><div><h3>Choose an album</h3><p>Select where these files should be saved.</p></div></div>
+        {albums.length === 1 ? <div className="upload-fixed-album">{albums[0].title} <span>Selected album</span></div> : <select className="upload-album-select" value={albumId} onChange={(e) => setAlbumId(e.target.value)} disabled={busy || albums.length === 0}>
+          <option value="">Select an album</option>
+          {albums.map((album) => <option key={album.id} value={album.id}>{album.title}</option>)}
+        </select>}
+        {!albums.length ? <p className="upload-hint">No albums found. Create an album first.</p> : null}
+      </section>
+
+      <section className="upload-step">
+        <div className="upload-step-heading"><span className="upload-step-number">2</span><div><h3>Select photos and videos</h3><p>You can select multiple files at once.</p></div></div>
+        <button className="upload-select-button" type="button" disabled={busy || !albums.length} onClick={() => inputRef.current?.click()}>
+          <CloudUpload size={21}/><span>Choose files from device</span>
+        </button>
+        <input ref={inputRef} hidden type="file" multiple accept={ACCEPT} onChange={(e) => addFiles(e.target.files)}/>
+        <p className="upload-hint">Supported: JPG, PNG, WEBP, GIF, HEIC, MP4, MOV and WEBM.</p>
+        {files.length > 0 ? <div className="upload-selected">
+          <div className="upload-selected-heading"><strong>{files.length} selected {files.length === 1 ? "file" : "files"}</strong><span>{formatSize(totalSize)} total</span></div>
+          <ul>{files.map((file, index) => <li key={`${file.name}-${file.size}-${index}`}><span className="upload-file-icon">{file.type.startsWith("video/") ? <Film size={17}/> : <FileImage size={17}/>}</span><span className="upload-file-name">{file.name}<small>{formatSize(file.size)}</small></span><button type="button" className="upload-remove-file" disabled={busy} onClick={() => removeFile(index)} aria-label={`Remove ${file.name}`}><X size={16}/></button></li>)}</ul>
+        </div> : <div className="upload-empty-hint"><FileImage size={19}/><Film size={19}/><span>No files selected yet</span></div>}
+      </section>
+
+      <section className="upload-step upload-final-step">
+        <div className="upload-step-heading"><span className="upload-step-number">3</span><div><h3>Start upload</h3><p>Check the album and selected files, then start.</p></div></div>
+        <button className="primary-button upload-start-button" type="button" disabled={busy || !files.length || !albumId} onClick={() => void startUpload()}>
+          {busy ? `Uploading ${completed} of ${files.length}…` : `Upload ${files.length ? files.length + " file(s)" : "files"}`}
+        </button>
+        {busy ? <div className="upload-progress-wrap"><div className="upload-progress-label"><span>Files uploaded</span><strong>{completed} / {files.length}</strong></div><div className="upload-progress-track"><span style={{ width: `${progress}%` }}/></div></div> : null}
+        {message ? <p className={`upload-message ${failed ? "is-error" : "is-success"}`} role="status">{failed ? <AlertCircle size={17}/> : <CheckCircle2 size={17}/>} {message}</p> : null}
+      </section>
     </div>
   );
 }

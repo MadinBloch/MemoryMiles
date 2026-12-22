@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Film, Image as ImageIcon, LoaderCircle, X } from "lucide-react";
+import { Film, Image as ImageIcon, LoaderCircle, X, Trash2 } from "lucide-react";
+import { deleteMedia } from "@/app/actions";
 
 type Item = {
   id: string;
@@ -44,7 +45,12 @@ export function MediaTile({ item }: { item: Item }) {
           {!url ? <div className="media-placeholder">{error ? <span>{error}</span> : item.status === "ready" ? <LoaderCircle className="spin"/> : <span>{item.status === "pending" ? "Upload pending" : "Upload failed"}</span>}</div> : null}
           <span className="media-type">{item.mediaType === "image" ? <ImageIcon size={13}/> : <Film size={13}/>}</span>
         </div>
-        <p className="media-name" title={item.caption || item.originalFileName}>{item.caption || item.originalFileName}</p>
+        <div className="media-tile-footer"><p className="media-name" title={item.caption || item.originalFileName}>{item.caption || item.originalFileName}</p>
+          <form action={deleteMedia} onSubmit={(event) => { if (!window.confirm(`Delete "${item.originalFileName}" permanently? This cannot be undone.`)) event.preventDefault(); }}>
+            <input type="hidden" name="id" value={item.id}/>
+            <button className="media-delete-button" type="submit" aria-label={`Delete ${item.originalFileName}`}><Trash2 size={15}/><span>Delete</span></button>
+          </form>
+        </div>
       </article>
       {open && url ? (
         <div className="lightbox" role="dialog" aria-modal="true" aria-label={item.caption || item.originalFileName} onClick={() => setOpen(false)}>

@@ -149,3 +149,19 @@ export async function moveAlbum(formData: FormData) {
   ));
   revalidatePath("/dashboard");
 }
+
+
+export async function deleteMedia(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) throw new Error("Media ID is required.");
+  const db = getDb();
+  const [item] = await db.select({ id: media.id, albumId: media.albumId, objectKey: media.objectKey })
+    .from(media).where(eq(media.id, id)).limit(1);
+  if (!item) throw new Error("File not found.");
+  await deleteStoredObject(item.objectKey);
+  await db.delete(media).where(eq(media.id, id));
+  revalidatePath(`/dashboard/${item.albumId}`);
+  revalidatePath("/");
+  revalidatePath(`/albums/${item.albumId}`);
+}
