@@ -46,7 +46,7 @@ export default function PublicAlbumGallery({ items: initialItems, albumId, hasMo
     {items.length > 8 ? <label className="public-gallery-search"><span>Find a memory</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search loaded memories…"/></label> : null}
     <div className="public-media-grid">
       {visible.map(({item,index})=><button className="public-media-item public-media-button" key={item.id} type="button" onClick={()=>setActive(index)} aria-label={`Open ${item.caption||item.originalFileName}`}>
-        {item.mediaType==="image"?<img src={item.thumbnailUrl || item.url} alt={item.caption||item.originalFileName} loading="lazy" decoding="async"/>:<><video preload="none" muted aria-label={item.caption||item.originalFileName}/><span className="public-video-play"><Play size={20} fill="currentColor"/></span></>}
+        {item.mediaType==="image"?<img src={item.thumbnailUrl || item.url} alt={item.caption||item.originalFileName} loading="lazy" decoding="async"/>:<><video src={item.url} preload="none" muted aria-label={item.caption||item.originalFileName}/><span className="public-video-play"><Play size={20} fill="currentColor"/></span></>}
         {item.caption?<span className="public-media-caption">{item.caption}</span>:null}
       </button>)}
     </div>
