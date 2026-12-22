@@ -165,3 +165,23 @@ export async function deleteMedia(formData: FormData) {
   revalidatePath("/");
   revalidatePath(`/albums/${item.albumId}`);
 }
+
+
+export async function deleteMediaBulk(formData: FormData) {
+  await requireAdmin();
+  const albumId = String(formData.get("albumId") ?? "");
+  const ids = [...new Set(formData.getAll("ids").map((value) => String(value)).filter(Boolean))];
+  if (!albumId || ids.length === 0) throw new Error("Select at least one file.");
+  if (ids.length > 500) throw new Error("You can delete up to 500 files at a time.");
+  const db = getDb();
+  const selected = await db.select({ id: media.id, albumId: media.albumId, objectKey: media.objectKey })
+    .from(media).where(inArray(media.id, ids));
+  if (selected.length !== ids.length || selected.some((item) => item.albumId !== albumId)) {
+    throw new Error("Some selected files were not found in this album.");
+  }
+  await Promise.all(selected.map((item) => deleteStoredObject(item.objectKey)));
+  await db.delete(media).where(inArray(media.id, ids));
+  revalidatePath(`/dashboard/${albumId}`);
+  revalidatePath("/");
+  revalidatePath(`/albums/${albumId}`);
+}
