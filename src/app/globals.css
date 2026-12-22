@@ -263,3 +263,19 @@ button, input { font: inherit; }
 .upload-message.is-success{background:#edf6ed;color:#3f7047}
 .upload-message.is-error{background:#fbefed;color:#9a4d43}
 @media(max-width:680px){.upload-step{padding:17px}.upload-select-button{min-height:68px}.upload-start-button{width:100%}}
+
+
+/* Album management controls */
+.album-admin-counts{display:flex;gap:10px;flex-wrap:wrap}
+.album-admin-counts span{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #e5e8df;border-radius:9px;background:#fff;color:#58634f;font-size:13px}
+.album-upload-section .section-heading h2{display:flex;align-items:center;gap:9px}
+.album-upload-section .section-heading p{margin-top:6px}
+.album-files-section{margin-top:34px}
+.media-tile-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.media-tile-footer .media-name{flex:1;min-width:0}
+.media-delete-button{display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #f0dcd8;border-radius:7px;background:#fff;color:#9a5148;font-size:11px;cursor:pointer}
+.media-delete-button:hover{background:#fbefed}
+.upload-fixed-album{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(100%,520px);min-height:48px;padding:0 14px;border:1px solid #dfe3d9;border-radius:9px;background:#f8faf5;font-weight:600}
+.upload-fixed-album span{color:#7d8875;font-size:11px;font-weight:400}
+.album-files-section .media-grid{margin-top:18px}
+@media(max-width:680px){.album-admin-counts{width:100%}.album-admin-counts span{flex:1;justify-content:center}.media-tile-footer{align-items:flex-start}.media-delete-button{padding:7px}}
