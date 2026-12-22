@@ -100,3 +100,14 @@ export async function createWebpThumbnail(sourceKey: string, thumbnailKey: strin
   return true;
 }
 
+
+export async function createExistingThumbnailViewUrl(key: string) {
+  try {
+    await getClient().send(new HeadObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: key }));
+    return await createViewUrl(key);
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    if (status === 404 || (error as { name?: string }).name === "NotFound") return null;
+    throw error;
+  }
+}
