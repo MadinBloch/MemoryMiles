@@ -384,3 +384,84 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 @media(prefers-reduced-motion:reduce){
  .album-card,.memory-tile,.hero-cta,.album-cover img,.memory-tile img,.print img{animation:none!important;transition:none!important}
 }
+
+
+/* Searchable public library */
+.public-library{display:grid;gap:25px}
+.library-controls{display:grid;gap:14px;margin:8px 0 28px}
+.library-search{display:flex;align-items:center;gap:10px;width:min(100%,520px);height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted)}
+.library-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--foreground);font:inherit;font-size:13px}
+.library-search button{display:grid;place-items:center;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.library-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:thin}
+.library-filters button{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:#625f57;font-size:12px;cursor:pointer}
+.library-filters button.active{border-color:var(--ink);background:var(--ink);color:#fff}
+.library-filters button span{opacity:.7;font-size:10px}
+.public-library .collection-block{margin-top:0}
+.public-library .album-cover{position:relative;overflow:hidden}
+.public-library .album-cover img{width:100%;height:100%;object-fit:cover}
+.public-library .cover-count{position:absolute;left:12px;bottom:12px;padding:6px 9px;border-radius:20px;background:#171914b8;color:white;font-size:10px}
+.public-library .album-open{display:grid;place-items:center}
+.public-library .album-card{min-width:0}
+.public-library .album-card-copy{gap:10px}
+.public-library .album-card-copy>div{min-width:0}
+.public-library .album-card-copy h4{overflow-wrap:anywhere}
+.public-library .public-empty{display:grid;gap:8px}
+
+/* Public album lightbox and searchable grid */
+.public-gallery-search{display:flex;align-items:center;gap:12px;max-width:520px;margin:0 0 18px;color:var(--muted);font-size:12px}
+.public-gallery-search input{flex:1;min-width:0;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);outline:none;font:inherit;color:var(--foreground)}
+.public-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.public-media-button{position:relative;display:block;width:100%;padding:0;border:0;overflow:hidden;background:#e9e6df;text-align:left;cursor:zoom-in;break-inside:avoid}
+.public-media-button img,.public-media-button video{display:block;width:100%;max-height:620px;aspect-ratio:4/5;object-fit:cover;transition:transform .35s ease}
+.public-media-button:hover img,.public-media-button:hover video{transform:scale(1.025)}
+.public-media-caption{position:absolute;right:0;bottom:0;left:0;padding:28px 12px 11px;background:linear-gradient(transparent,#111a);color:#fff;font-size:12px;text-align:left}
+.public-video-play{position:absolute;top:12px;right:12px;display:grid;width:38px;height:38px;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#10101080;color:#fff}
+.memory-lightbox{position:fixed;z-index:1000;inset:0;display:flex;align-items:center;justify-content:center;gap:20px;padding:64px 74px 30px;background:#10110ff2;backdrop-filter:blur(8px)}
+.memory-lightbox-content{display:flex;flex-direction:column;align-items:center;max-width:min(100%,1100px);max-height:100%;min-width:0}
+.memory-lightbox-content img,.memory-lightbox-content video{display:block;max-width:100%;max-height:calc(100vh - 130px);object-fit:contain;border-radius:4px}
+.memory-lightbox-caption{display:flex;justify-content:space-between;gap:20px;width:100%;padding:13px 3px 0;color:#fff;font-size:13px}
+.memory-lightbox-caption small{flex:0 0 auto;color:#c3c3c3}
+.memory-lightbox-close,.memory-lightbox-nav{position:absolute;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff40;border-radius:50%;background:#ffffff12;color:white;cursor:pointer}
+.memory-lightbox-close{top:18px;right:22px}
+.memory-lightbox-nav.prev{left:20px}
+.memory-lightbox-nav.next{right:20px}
+.memory-lightbox-close:hover,.memory-lightbox-nav:hover{background:#ffffff28}
+.public-media-button:focus-visible,.library-filters button:focus-visible,.library-search input:focus-visible{outline:2px solid var(--rust);outline-offset:3px}
+@media(max-width:900px){.public-media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .library-search{width:100%}
+ .public-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .memory-lightbox{gap:0;padding:64px 12px 24px}
+ .memory-lightbox-nav{top:50%;width:38px;height:38px}
+ .memory-lightbox-nav.prev{left:8px}
+ .memory-lightbox-nav.next{right:8px}
+ .memory-lightbox-content{width:100%}
+ .memory-lightbox-content img,.memory-lightbox-content video{max-height:calc(100vh - 150px)}
+ .memory-lightbox-caption{padding:12px 45px 0;font-size:11px}
+}
+
+/* Admin dashboard responsive polish */
+@media(max-width:780px){
+ .dashboard-shell{display:block}
+ .sidebar{position:relative;top:auto;width:100%;height:auto;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px}
+ .sidebar-brand{grid-column:1/-1;margin:0 0 6px}
+ .sidebar .side-link{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 5px;font-size:11px;text-align:center}
+ .sidebar-bottom{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0 0;padding:10px 4px 0}
+ .admin-email{max-width:42%;font-size:10px}
+ .dashboard-content{width:calc(100% - 32px);padding:25px 0 55px}
+ .dashboard-header{flex-wrap:wrap;gap:12px}
+ .dashboard-header>div:first-child{width:100%}
+ .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .management-grid{grid-template-columns:1fr}
+ .recent-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:440px){
+ .sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sidebar-brand,.sidebar-bottom{grid-column:1/-1}
+ .sidebar .side-link{justify-content:flex-start;padding:9px}
+ .recent-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-header .outline-button,.dashboard-header .upload-cta{flex:1;justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){
+ .public-media-button img,.public-media-button video,.album-card,.memory-tile{transition:none!important}
+}
