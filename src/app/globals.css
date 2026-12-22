@@ -680,3 +680,11 @@ body{background:var(--background);color:var(--foreground)}
  .memory-lightbox-nav.next{right:calc(50% - 49px)}
  .memory-lightbox-caption{padding:0 4px 52px;font-size:11px}
 }
+
+
+.gallery-load-more{display:flex;justify-content:center;padding:28px 16px 48px}
+.gallery-load-more button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--line,#dedbd4);border-radius:999px;background:#fff;color:var(--ink,#24221f);padding:12px 22px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.gallery-load-more button:hover:not(:disabled){background:#f5f2ec;transform:translateY(-1px)}
+.gallery-load-more button:disabled{opacity:.65;cursor:wait}
+.gallery-load-more .spin{animation:gallery-spin 1s linear infinite}
+@keyframes gallery-spin{to{transform:rotate(360deg)}}
