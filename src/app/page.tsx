@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq } from "drizzle-orm";
 import { ArrowDown, ArrowUpRight, Camera, Film, LockKeyhole, Sparkles } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { albums, media, sections } from "@/lib/db/schema";
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const db = getDb();
-  const [sectionRows, albumRows, mediaRows] = await Promise.all([
+  const [sectionRows, albumRows, mediaRows, photoTotal, videoTotal] = await Promise.all([
     db.select().from(sections).orderBy(asc(sections.sortOrder), desc(sections.createdAt)),
     db.select().from(albums).orderBy(asc(albums.sortOrder), desc(albums.createdAt)),
     db.select({ id: media.id, albumId: media.albumId, objectKey: media.objectKey, mediaType: media.mediaType, originalFileName: media.originalFileName, caption: media.caption, status: media.status, createdAt: media.createdAt })
