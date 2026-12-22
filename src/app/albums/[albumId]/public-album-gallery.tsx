@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, X, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, X, Play, Download } from "lucide-react";
 
-type Item = { id: string; url: string; originalFileName: string; mediaType: "image" | "video"; caption: string | null };
+type Item = { id: string; url: string; downloadUrl: string; originalFileName: string; mediaType: "image" | "video"; caption: string | null };
 
 export default function PublicAlbumGallery({ items }: { items: Item[] }) {
   const [active, setActive] = useState<number | null>(null);
@@ -35,10 +35,16 @@ export default function PublicAlbumGallery({ items }: { items: Item[] }) {
     </div>
     {!visible.length?<div className="public-empty">No memories match that search.</div>:null}
     {current ? <div className="memory-lightbox" role="dialog" aria-modal="true" aria-label={current.caption||current.originalFileName} onClick={()=>setActive(null)}>
-      <button type="button" className="memory-lightbox-close" onClick={()=>setActive(null)} aria-label="Close viewer"><X size={23}/></button>
+      <div className="memory-lightbox-toolbar" onClick={e=>e.stopPropagation()}>
+        <span className="memory-lightbox-title">{current.caption||current.originalFileName}</span>
+        <div className="memory-lightbox-actions">
+          <a className="memory-download-button" href={current.downloadUrl} aria-label="Download this memory"><Download size={17}/><span>Download</span></a>
+          <button type="button" className="memory-lightbox-close" onClick={()=>setActive(null)} aria-label="Close viewer"><X size={23}/></button>
+        </div>
+      </div>
       <button type="button" className="memory-lightbox-nav prev" onClick={e=>{e.stopPropagation();setActive((active!-1+items.length)%items.length)}} aria-label="Previous memory"><ArrowLeft size={22}/></button>
       <div className="memory-lightbox-content" onClick={e=>e.stopPropagation()}>
-        {current.mediaType==="image"?<img src={current.url} alt={current.caption||current.originalFileName}/>:<video src={current.url} controls autoPlay/>}
+        {current.mediaType==="image"?<img src={current.url} alt={current.caption||current.originalFileName}/>:<video src={current.url} controls autoPlay playsInline/>}
         <div className="memory-lightbox-caption"><span>{current.caption||current.originalFileName}</span><small>{active!+1} / {items.length}</small></div>
       </div>
       <button type="button" className="memory-lightbox-nav next" onClick={e=>{e.stopPropagation();setActive((active!+1)%items.length)}} aria-label="Next memory"><ArrowRight size={22}/></button>
