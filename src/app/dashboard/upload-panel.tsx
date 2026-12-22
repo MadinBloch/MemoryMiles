@@ -11,7 +11,7 @@ const formatSize = (bytes: number) => bytes < 1024 * 1024 ? `${Math.max(1, Math.
 export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const [albumId, setAlbumId] = useState("");
+  const [albumId, setAlbumId] = useState(albums.length === 1 ? albums[0].id : "");
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [completed, setCompleted] = useState(0);
@@ -76,10 +76,10 @@ export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
     <div className="upload-workflow">
       <section className="upload-step">
         <div className="upload-step-heading"><span className="upload-step-number">1</span><div><h3>Choose an album</h3><p>Select where these files should be saved.</p></div></div>
-        <select className="upload-album-select" value={albumId} onChange={(e) => setAlbumId(e.target.value)} disabled={busy || albums.length === 0}>
+        {albums.length === 1 ? <div className="upload-fixed-album">{albums[0].title} <span>Selected album</span></div> : <select className="upload-album-select" value={albumId} onChange={(e) => setAlbumId(e.target.value)} disabled={busy || albums.length === 0}>
           <option value="">Select an album</option>
           {albums.map((album) => <option key={album.id} value={album.id}>{album.title}</option>)}
-        </select>
+        </select>}
         {!albums.length ? <p className="upload-hint">No albums found. Create an album first.</p> : null}
       </section>
 
