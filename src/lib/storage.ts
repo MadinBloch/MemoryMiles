@@ -3,10 +3,12 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import sharp from "sharp";
 import { env, isStorageConfigured } from "@/lib/env";
 
 function getClient() {
@@ -65,3 +67,37 @@ export async function deleteStoredObject(key: string) {
     Key: key,
   }));
 }
+
+export function thumbnailObjectKey(albumId: string, mediaId: string) {
+  return `thumbnails/${albumId}/${mediaId}.webp`;
+}
+
+export async function createWebpThumbnail(sourceKey: string, thumbnailKey: string) {
+  const client = getClient();
+  try {
+    await client.send(new HeadObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: thumbnailKey }));
+    return false;
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode;
+    if (status !== 404 && (error as { name?: string }).name !== "NotFound") throw error;
+  }
+
+  const response = await client.send(new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: sourceKey }));
+  if (!response.Body) throw new Error("Original image could not be read from storage.");
+  const input = Buffer.from(await response.Body.transformToByteArray());
+  const output = await sharp(input, { limitInputPixels: 100_000_000 })
+    .rotate()
+    .resize(640, 640, { fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 76, effort: 4 })
+    .toBuffer();
+
+  await client.send(new PutObjectCommand({
+    Bucket: env.R2_BUCKET_NAME,
+    Key: thumbnailKey,
+    Body: output,
+    ContentType: "image/webp",
+    CacheControl: "public, max-age=31536000, immutable",
+  }));
+  return true;
+}
+
