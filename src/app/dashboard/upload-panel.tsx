@@ -17,6 +17,8 @@ export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
   const [completed, setCompleted] = useState(0);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
+  const [optimizing, setOptimizing] = useState(false);
+  const [optimizationMessage, setOptimizationMessage] = useState("");
 
   function addFiles(list: FileList | null) {
     if (!list?.length) return;
@@ -28,6 +30,34 @@ export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
 
   function removeFile(index: number) {
     setFiles((current) => current.filter((_, i) => i !== index));
+  }
+
+  async function optimizeExistingPhotos() {
+    setOptimizing(true);
+    setOptimizationMessage("Preparing photo optimization…");
+    let offset = 0;
+    let total = 0;
+    let failures = 0;
+    try {
+      while (true) {
+        const response = await fetch("/api/media/thumbnails/backfill", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ offset }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error ?? "Could not optimize photos.");
+        total += result.processed;
+        failures += result.failed;
+        offset = result.nextOffset;
+        setOptimizationMessage(`Checked ${total} photos…`);
+        if (result.done || result.processed === 0) break;
+      }
+      setOptimizationMessage(failures ? `Finished. ${total - failures} optimized; ${failures} need retry.` : `Finished. ${total} photos checked and thumbnails are ready.`);
+    } catch (error) {
+      setOptimizationMessage(error instanceof Error ? error.message : "Optimization failed.");
+    } finally {
+      setOptimizing(false);
+    }
   }
 
   async function startUpload() {
@@ -98,11 +128,12 @@ export function UploadPanel({ albums }: { albums: AlbumOption[] }) {
 
       <section className="upload-step upload-final-step">
         <div className="upload-step-heading"><span className="upload-step-number">3</span><div><h3>Start upload</h3><p>Check the album and selected files, then start.</p></div></div>
-        <button className="primary-button upload-start-button" type="button" disabled={busy || !files.length || !albumId} onClick={() => void startUpload()}>
+        <button className="primary-button upload-start-button" type="button" disabled={busy || optimizing || !files.length || !albumId} onClick={() => void startUpload()}>
           {busy ? `Uploading ${completed} of ${files.length}…` : `Upload ${files.length ? files.length + " file(s)" : "files"}`}
         </button>
         {busy ? <div className="upload-progress-wrap"><div className="upload-progress-label"><span>Files uploaded</span><strong>{completed} / {files.length}</strong></div><div className="upload-progress-track"><span style={{ width: `${progress}%` }}/></div></div> : null}
         {message ? <p className={`upload-message ${failed ? "is-error" : "is-success"}`} role="status">{failed ? <AlertCircle size={17}/> : <CheckCircle2 size={17}/>} {message}</p> : null}
+        <div className="upload-existing-optimize"><button className="upload-select-button" type="button" disabled={busy || optimizing} onClick={() => void optimizeExistingPhotos()}>{optimizing ? "Optimizing existing photos…" : "Optimize existing photos"}</button>{optimizationMessage ? <p className="upload-hint" role="status">{optimizationMessage}</p> : <p className="upload-hint">Creates WebP thumbnails for existing JPG, PNG and WebP photos. Originals stay unchanged.</p>}</div>
       </section>
     </div>
   );
